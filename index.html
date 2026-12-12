@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4.27 · Café-bar · Saldanha, Lisboa</title>
+  <meta name="description" content="4.27 — café-bar no Saldanha, Lisboa. Café de dia, bar à noite. Abertura em 2027.">
+  <meta name="theme-color" content="#1C1C1E">
+  <link rel="icon" type="image/png" href="assets/logo-white.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="4.27"><img src="assets/logo-white.png" alt="4.27"></a>
+      <nav>
+        <a href="#sobre" data-pt="Sobre" data-en="About">Sobre</a>
+        <a href="#menu" data-pt="Menu" data-en="Menu">Menu</a>
+        <a href="#visitar" data-pt="Visitar" data-en="Visit">Visitar</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <div class="eyebrow">Café-bar · Saldanha · Lisboa</div>
+          <h1 data-pt="Café de dia.<br><span class='red'>Bar à noite.</span>" data-en="Coffee by day.<br><span class='red'>Bar by night.</span>">Café de dia.<br><span class="red">Bar à noite.</span></h1>
+          <p class="lead" data-pt="Um canto de Lisboa entre a tasca e o néon." data-en="A corner of Lisbon between the old tasca and the neon.">Um canto de Lisboa entre a tasca e o néon.</p>
+          <span class="tag-carris" data-pt="Abertura · 2027" data-en="Opening · 2027">Abertura · 2027</span>
+          <div class="actions">
+            <a class="btn primary" href="#menu" data-pt="Ver o menu" data-en="See the menu">Ver o menu</a>
+            <a class="btn ghost" href="https://instagram.com/4.27lisboa" target="_blank" rel="noopener">@4.27lisboa</a>
+          </div>
+        </div>
+        <div class="hero-logo"><img src="assets/logo-white.png" alt="4.27"></div>
+      </div>
+    </section>
+
+    <section class="block about" id="sobre">
+      <div class="wrap">
+        <div class="section-head"><span class="num">01</span><h2 data-pt="Sobre" data-en="About">Sobre</h2></div>
+        <p data-pt="Pastel de nata e expresso de manhã. Imperial e cocktails quando a cidade <span class='teal'>acende</span>. No Saldanha, a partir de 2027."
+           data-en="Pastel de nata and espresso in the morning. Draught beer and cocktails when the city <span class='teal'>lights up</span>. In Saldanha, from 2027.">Pastel de nata e expresso de manhã. Imperial e cocktails quando a cidade <span class="teal">acende</span>. No Saldanha, a partir de 2027.</p>
+      </div>
+    </section>
+
+    <section class="block" id="menu">
+      <div class="wrap">
+        <div class="section-head"><span class="num">02</span><h2>Menu</h2></div>
+        <nav class="menu-nav" data-menu-nav aria-label="Categorias"></nav>
+        <div class="menu-grid" data-menu></div>
+        <p class="menu-note" data-pt="Preços em euros · IVA incluído" data-en="Prices in euros · VAT included">Preços em euros · IVA incluído</p>
+      </div>
+    </section>
+
+    <section class="block" id="visitar">
+      <div class="wrap">
+        <div class="section-head"><span class="num">03</span><h2 data-pt="Visitar" data-en="Visit">Visitar</h2></div>
+        <div class="visit-grid">
+          <a class="visit-card" href="https://www.google.com/maps/search/?api=1&query=Avenida+Rovisco+Pais+6,+Lisboa" target="_blank" rel="noopener">
+            <div class="visit-label" data-pt="Morada" data-en="Address">Morada</div>
+            <div class="visit-value">Av. Rovisco Pais, 6</div>
+            <div class="visit-sub">Saldanha · Lisboa</div>
+          </a>
+          <a class="visit-card" href="https://wa.me/351966723750" target="_blank" rel="noopener">
+            <div class="visit-label">WhatsApp</div>
+            <div class="visit-value">+351 966 723 750</div>
+            <div class="visit-sub" data-pt="Reservas e eventos" data-en="Bookings and events">Reservas e eventos</div>
+          </a>
+          <a class="visit-card" href="https://instagram.com/4.27lisboa" target="_blank" rel="noopener">
+            <div class="visit-label">Instagram</div>
+            <div class="visit-value">@4.27lisboa</div>
+            <div class="visit-sub" data-pt="Novidades da abertura" data-en="Opening news">Novidades da abertura</div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>4.27 · Ordo Sapiens Hospitality</span>
+      <a href="menu.html" data-pt="Menu para telemóvel" data-en="Mobile menu">Menu para telemóvel</a>
+    </div>
+  </footer>
+
+  <script src="assets/menu-data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
