@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da mente</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --surface-0: #121212;
+    --surface-1: #191919;
+    --surface-2: #222222;
+    --linha: #2e2e2e;
+    --grelha: #303030;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --text-terciario: #6f6f6f;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
+    /* cor de cada módulo (sempre acompanhada do nome) */
+    --m-percecao: var(--s1); --m-predicao: var(--s2); --m-metacognicao: var(--s3);
+    --m-esquema_atencao: var(--s4); --m-afeto: var(--s5); --m-objetivos: var(--s6);
+    --m-memoria: var(--s7);
+    --raio: 10px;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface-0); color: var(--text-primary); font-size: 14px; line-height: 1.45; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+    padding: 14px 24px; border-bottom: 1px solid var(--linha); background: var(--surface-1);
+    position: sticky; top: 0; z-index: 5;
+  }
+  h1 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: .2px; }
+  .meta { color: var(--text-secondary); font-size: 13px; }
+  .meta b { color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .controlos { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button, select, input[type=text] {
+    font: inherit; color: var(--text-primary); background: var(--surface-2);
+    border: 1px solid var(--linha); border-radius: 8px; padding: 7px 12px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: #4a4a4a; }
+  button.ativo { background: #1d3550; border-color: var(--s1); }
+  button.perigo:hover { border-color: #dc3c3d; }
+  button:disabled { opacity: .5; cursor: default; }
+  .estado-pensar { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 13px; min-width: 90px; }
+  .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--text-terciario); }
+  .a-pensar .ponto { background: var(--s1); animation: pulsar 1s infinite; }
+  @keyframes pulsar { 50% { opacity: .3; } }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } aside { order: -1; } }
+
+  .falar { display: flex; gap: 8px; margin-bottom: 16px; }
+  .falar input { flex: 1; padding: 10px 14px; }
+  .falar input:focus { outline: 2px solid var(--s1); outline-offset: -1px; }
+
+  .vazio { color: var(--text-secondary); padding: 40px 0; text-align: center; }
+  .ciclo {
+    background: var(--surface-1); border: 1px solid var(--linha); border-radius: var(--raio);
+    padding: 14px 16px; margin-bottom: 12px; animation: entrar .35s ease-out;
+  }
+  @keyframes entrar { from { opacity: 0; transform: translateY(-6px); } }
+  .ciclo-topo { display: flex; justify-content: space-between; color: var(--text-secondary); font-size: 12px; margin-bottom: 8px; }
+  .etiqueta { display: inline-block; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--linha); margin-left: 6px; }
+  .tu { margin: 0 0 10px; }
+  .tu span { color: var(--text-secondary); }
+  .seccao { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--text-terciario); margin: 10px 0 4px; }
+  .prop { display: grid; grid-template-columns: 150px 90px 36px 1fr; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
+  .prop.perdeu { opacity: .5; }
+  .modulo { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modulo i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .barra { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+  .barra div { height: 100%; border-radius: 0 4px 4px 0; }
+  .num { font-variant-numeric: tabular-nums; color: var(--text-secondary); text-align: right; font-size: 12px; }
+  .prop .texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prop:not(.perdeu) .texto { color: var(--text-primary); }
+  .pensamento { margin: 12px 0 0; padding: 10px 12px; border-left: 2px solid var(--s7); background: #1f1d2a; border-radius: 0 8px 8px 0; font-style: italic; }
+  .pensamento small { display: block; font-style: normal; color: var(--text-secondary); font-size: 11px; margin-bottom: 2px; }
+  .resposta { margin: 10px 0 0; padding: 10px 12px; background: #16281c; border-radius: 8px; }
+  .resposta small { display: block; color: var(--text-secondary); font-size: 11px; margin-bottom: 2px; }
+
+  aside { display: flex; flex-direction: column; gap: 12px; }
+  .cartao { background: var(--surface-1); border: 1px solid var(--linha); border-radius: var(--raio); padding: 14px 16px; }
+  .cartao h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--text-secondary); }
+  .humor { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .legenda { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; flex-wrap: wrap; }
+  .legenda span::before { content: ""; display: inline-block; width: 10px; height: 2px; vertical-align: middle; margin-right: 5px; background: var(--c); }
+  .legenda b { color: var(--text-primary); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .grafico { position: relative; }
+  .grafico svg { display: block; width: 100%; height: 150px; }
+  .dica {
+    position: absolute; pointer-events: none; background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 6px;
+    padding: 6px 8px; font-size: 12px; white-space: nowrap; display: none; z-index: 3;
+  }
+  .dica div { display: flex; gap: 6px; align-items: center; }
+  .dica i { width: 8px; height: 2px; }
+  .mosaicos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mosaico { background: var(--surface-1); border: 1px solid var(--linha); border-radius: var(--raio); padding: 12px 14px; }
+  .mosaico small { color: var(--text-secondary); font-size: 12px; display: block; }
+  .mosaico b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mosaico em { font-style: normal; color: var(--text-secondary); font-size: 12px; display: block; }
+  .linha-at { display: grid; grid-template-columns: 120px 1fr 24px; gap: 8px; align-items: center; font-size: 13px; padding: 3px 0; }
+  .obj { margin-bottom: 8px; font-size: 13px; }
+  .obj .barra { margin-top: 4px; height: 6px; }
+  .obj .barra div { background: var(--s6); }
+  .previsao { font-style: italic; }
+  .nota { color: var(--text-secondary); font-size: 12px; margin-top: 8px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel da mente</h1>
+  <span class="meta">motor <b id="motor">…</b> · ciclo <b id="ciclo">0</b></span>
+  <span class="estado-pensar" id="estadoPensar"><span class="ponto"></span><span id="estadoTexto">em repouso</span></span>
+  <div class="controlos">
+    <button id="btnPensar" title="Corre um ciclo interno, sem estímulo">Pensar uma vez</button>
+    <button id="btnDevaneio" title="Ciclos internos automáticos">Devaneio: desligado</button>
+    <select id="intervalo" aria-label="Intervalo do devaneio">
+      <option value="4">a cada 4 s</option>
+      <option value="8" selected>a cada 8 s</option>
+      <option value="15">a cada 15 s</option>
+      <option value="30">a cada 30 s</option>
+    </select>
+    <button id="btnEsquecer" class="perigo">Esquecer tudo</button>
+  </div>
+</header>
+
+<main>
+  <section aria-label="Fluxo de consciência">
+    <form class="falar" id="formFalar">
+      <input type="text" id="texto" placeholder="Diz alguma coisa ao agente…" autocomplete="off" maxlength="2000">
+      <button type="submit">Enviar</button>
+    </form>
+    <div id="fluxo"><p class="vazio" id="vazio">Ainda não houve nenhum ciclo. Escreve alguma coisa ou carrega em «Pensar uma vez».</p></div>
+  </section>
+
+  <aside>
+    <div class="cartao">
+      <h2>Afeto (estado funcional)</h2>
+      <div class="humor" id="humor">—</div>
+      <div class="legenda">
+        <span style="--c: var(--s1)">valência <b id="vVal">—</b></span>
+        <span style="--c: var(--s2)">ativação <b id="vAti">—</b></span>
+        <span style="--c: var(--s3)">curiosidade <b id="vCur">—</b></span>
+      </div>
+      <div class="grafico" id="graficoAfeto">
+        <svg id="svgAfeto" role="img" aria-label="Evolução do afeto ao longo dos ciclos"></svg>
+        <div class="dica" id="dicaAfeto"></div>
+      </div>
+      <table class="sr" id="tabelaAfeto"></table>
+    </div>
+
+    <div class="mosaicos">
+      <div class="mosaico"><small>Confiança média</small><b id="tConf">—</b><em>metacognição</em></div>
+      <div class="mosaico"><small>Erro de previsão</small><b id="tErro">—</b><em>última fala</em></div>
+      <div class="mosaico"><small>Memórias</small><b id="tMem">—</b><em>episódios guardados</em></div>
+      <div class="mosaico"><small>Lugares na consciência</small><b id="tCap">—</b><em>por ciclo</em></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Esquema de atenção</h2>
+      <div id="atencao"></div>
+      <p class="nota" id="atencaoDesc"></p>
+    </div>
+
+    <div class="cartao">
+      <h2>O que espera a seguir</h2>
+      <div class="previsao" id="previsao">—</div>
+    </div>
+
+    <div class="cartao">
+      <h2>Objetivos</h2>
+      <div id="objetivos"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const NOMES = {
+  percecao: "perceção", afeto: "afeto", memoria: "memória", objetivos: "objetivos",
+  predicao: "previsão", metacognicao: "metacognição", esquema_atencao: "esquema de atenção",
+};
+const cor = (m) => `var(--m-${m}, var(--text-secondary))`;
+const $ = (id) => document.getElementById(id);
+const pontos = []; // {ciclo, valencia, ativacao, curiosidade}
+
+function el(tag, attrs = {}, ...filhos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "style") n.style.cssText = v; else if (k === "class") n.className = v; else n.setAttribute(k, v);
+  }
+  for (const f of filhos) if (f != null) n.append(f);
+  return n;
+}
+const fmt = (x, d = 2) => (x == null ? "—" : Number(x).toFixed(d));
+
+function cartaoCiclo(c) {
+  const externo = !!c.estimulo;
+  const hora = new Date().toLocaleTimeString("pt-PT");
+  const card = el("article", { class: "ciclo" },
+    el("div", { class: "ciclo-topo" },
+      el("span", {}, `Ciclo ${c.ciclo}`, el("span", { class: "etiqueta" }, externo ? "alguém falou" : "ciclo interno")),
+      el("span", {}, hora)));
+  if (externo) card.append(el("p", { class: "tu" }, el("span", {}, "tu: "), c.estimulo));
+
+  const max = Math.max(1, ...c.propostas.map((p) => p.pontuacao));
+  const blocos = [["Consciente", c.propostas.filter((p) => p.venceu)], ["Ficou de fora", c.propostas.filter((p) => !p.venceu)]];
+  for (const [titulo, lista] of blocos) {
+    if (!lista.length) continue;
+    card.append(el("div", { class: "seccao" }, titulo));
+    for (const p of lista) {
+      card.append(el("div", { class: "prop" + (p.venceu ? "" : " perdeu"), title: p.conteudo },
+        el("span", { class: "modulo" }, el("i", { style: `background:${cor(p.origem)}` }), NOMES[p.origem] || p.origem),
+        el("div", { class: "barra" }, el("div", { style: `width:${(p.pontuacao / max) * 100}%;background:${cor(p.origem)}` })),
+        el("span", { class: "num" }, fmt(p.pontuacao)),
+        el("span", { class: "texto" }, p.conteudo)));
+    }
+  }
+  if (c.pensamento) card.append(el("div", { class: "pensamento" }, el("small", {}, `pensa · confiança ${fmt(c.confianca)}`), c.pensamento));
+  if (c.resposta) card.append(el("div", { class: "resposta" }, el("small", {}, "diz"), c.resposta));
+  return card;
+}
+
+function adicionarCiclo(c, animar = true) {
+  $("vazio")?.remove();
+  const card = cartaoCiclo(c);
+  if (!animar) card.style.animation = "none";
+  $("fluxo").prepend(card);
+  while ($("fluxo").children.length > 60) $("fluxo").lastChild.remove();
+  pontos.push({ ciclo: c.ciclo, ...c.afeto });
+  if (pontos.length > 60) pontos.shift();
+  atualizarLateral(c);
+}
+
+function atualizarLateral(c) {
+  $("ciclo").textContent = c.ciclo;
+  $("humor").textContent = c.afeto.rotulo;
+  $("vVal").textContent = fmt(c.afeto.valencia);
+  $("vAti").textContent = fmt(c.afeto.ativacao);
+  $("vCur").textContent = fmt(c.afeto.curiosidade);
+  $("tConf").textContent = fmt(c.confianca_media);
+  if (c.erro_previsao != null) $("tErro").textContent = fmt(c.erro_previsao);
+  $("tMem").textContent = c.memorias;
+  $("previsao").textContent = c.previsao || "(ainda sem previsão)";
+  $("atencaoDesc").textContent = c.atencao.descricao + " (últimos 12 conteúdos conscientes)";
+
+  const contagem = {};
+  for (const m of c.atencao.historico) contagem[m] = (contagem[m] || 0) + 1;
+  const linhas = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
+  const maxC = Math.max(1, ...linhas.map((l) => l[1]));
+  $("atencao").replaceChildren(...linhas.map(([m, n]) => el("div", { class: "linha-at" },
+    el("span", { class: "modulo" }, el("i", { style: `background:${cor(m)}` }), NOMES[m] || m),
+    el("div", { class: "barra" }, el("div", { style: `width:${(n / maxC) * 100}%;background:${cor(m)}` })),
+    el("span", { class: "num" }, n))));
+
+  $("objetivos").replaceChildren(...c.objetivos.map((o) => el("div", { class: "obj" },
+    el("div", {}, o.descricao, el("span", { class: "num", style: "float:right" }, `${Math.round(o.progresso * 100)}%`)),
+    el("div", { class: "barra" }, el("div", { style: `width:${o.progresso * 100}%` })))));
+  desenharAfeto();
+}
+
+// ---------- gráfico do afeto (linhas, um só eixo de -1 a 1) ----------
+const SERIES = [["valencia", "valência", "--s1"], ["ativacao", "ativação", "--s2"], ["curiosidade", "curiosidade", "--s3"]];
+function desenharAfeto() {
+  const svg = $("svgAfeto");
+  const L = svg.clientWidth || 340, A = 150, m = { e: 26, d: 8, t: 8, b: 18 };
+  svg.setAttribute("viewBox", `0 0 ${L} ${A}`);
+  const n = pontos.length;
+  const x = (i) => m.e + (n <= 1 ? 0 : (i / (n - 1)) * (L - m.e - m.d));
+  const y = (v) => m.t + ((1 - v) / 2) * (A - m.t - m.b);
+  let s = "";
+  for (const v of [1, 0.5, 0, -0.5, -1]) {
+    s += `<line x1="${m.e}" x2="${L - m.d}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grelha)" stroke-width="${v === 0 ? 1 : 0.5}"/>`;
+    s += `<text x="${m.e - 6}" y="${y(v) + 3}" fill="var(--text-terciario)" font-size="10" text-anchor="end">${v}</text>`;
+  }
+  if (n) {
+    s += `<text x="${m.e}" y="${A - 4}" fill="var(--text-terciario)" font-size="10">ciclo ${pontos[0].ciclo}</text>`;
+    s += `<text x="${L - m.d}" y="${A - 4}" fill="var(--text-terciario)" font-size="10" text-anchor="end">ciclo ${pontos[n - 1].ciclo}</text>`;
+  }
+  for (const [k, , c] of SERIES) {
+    const d = pontos.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join("");
+    if (n > 1) s += `<path d="${d}" fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (n) s += `<circle cx="${x(n - 1)}" cy="${y(pontos[n - 1][k])}" r="3.5" fill="var(${c})" stroke="var(--surface-1)" stroke-width="2"/>`;
+  }
+  s += `<line id="mira" y1="${m.t}" y2="${A - m.b}" stroke="var(--text-terciario)" stroke-width="1" visibility="hidden"/>`;
+  s += `<rect x="${m.e}" y="0" width="${L - m.e - m.d}" height="${A}" fill="transparent" id="zonaAfeto"/>`;
+  svg.innerHTML = s;
+
+  const dica = $("dicaAfeto"), mira = svg.querySelector("#mira");
+  const zona = svg.querySelector("#zonaAfeto");
+  zona.onmousemove = (ev) => {
+    if (!n) return;
+    const r = svg.getBoundingClientRect();
+    const px = ((ev.clientX - r.left) / r.width) * L;
+    const i = n <= 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round(((px - m.e) / (L - m.e - m.d)) * (n - 1))));
+    const p = pontos[i];
+    mira.setAttribute("x1", x(i)); mira.setAttribute("x2", x(i)); mira.setAttribute("visibility", "visible");
+    dica.replaceChildren(el("div", { style: "color:var(--text-secondary)" }, `Ciclo ${p.ciclo} · ${p.rotulo}`),
+      ...SERIES.map(([k, nome, c]) => el("div", {}, el("i", { style: `background:var(${c})` }), `${nome} ${fmt(p[k])}`)));
+    dica.style.display = "block";
+    const esq = (x(i) / L) * r.width;
+    dica.style.left = Math.min(esq + 10, r.width - dica.offsetWidth) + "px";
+    dica.style.top = "4px";
+  };
+  zona.onmouseleave = () => { dica.style.display = "none"; mira.setAttribute("visibility", "hidden"); };
+
+  // Tabela equivalente para leitores de ecrã.
+  $("tabelaAfeto").replaceChildren(
+    el("caption", {}, "Afeto por ciclo"),
+    el("tr", {}, el("th", {}, "ciclo"), ...SERIES.map(([, nome]) => el("th", {}, nome))),
+    ...pontos.map((p) => el("tr", {}, el("td", {}, p.ciclo), ...SERIES.map(([k]) => el("td", {}, fmt(p[k]))))));
+}
+window.addEventListener("resize", desenharAfeto);
+
+// ---------- controlos ----------
+let info = {};
+function mostrarInfo(i) {
+  info = i;
+  $("motor").textContent = i.motor;
+  $("ciclo").textContent = i.ciclo;
+  $("tCap").textContent = i.capacidade;
+  const d = i.devaneio;
+  $("btnDevaneio").classList.toggle("ativo", d.ativo);
+  $("btnDevaneio").textContent = d.ativo ? `Devaneio: ligado (faltam ${d.restantes})` : "Devaneio: desligado";
+  $("intervalo").value = String(Number(d.intervalo));
+}
+function aPensar(sim) {
+  $("estadoPensar").classList.toggle("a-pensar", sim);
+  $("estadoTexto").textContent = sim ? "a pensar…" : "em repouso";
+}
+const post = (url, corpo = {}) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) }).then((r) => r.json());
+
+$("formFalar").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const texto = $("texto").value.trim();
+  if (!texto) return;
+  $("texto").value = "";
+  await post("/falar", { texto });
+};
+$("btnPensar").onclick = () => post("/pensar", { n: 1 });
+$("btnDevaneio").onclick = () => {
+  if (!info.devaneio.ativo && info.motor === "claude" &&
+      !confirm(`Cada ciclo é um pedido à API do Claude. O devaneio para sozinho ao fim de ${info.max_devaneio} ciclos. Ligar?`)) return;
+  post("/devaneio", { ativo: !info.devaneio.ativo, intervalo: Number($("intervalo").value) });
+};
+$("intervalo").onchange = () => post("/devaneio", { ativo: info.devaneio.ativo, intervalo: Number($("intervalo").value) });
+$("btnEsquecer").onclick = () => { if (confirm("Apagar toda a memória e recomeçar do zero?")) post("/esquecer"); };
+
+// ---------- ligação em tempo real ----------
+fetch("/historico").then((r) => r.json()).then((h) => {
+  mostrarInfo(h.info);
+  for (const c of h.ciclos) adicionarCiclo(c, false);
+  const fonte = new EventSource("/eventos");
+  fonte.addEventListener("a_pensar", () => aPensar(true));
+  fonte.addEventListener("ciclo", (e) => { aPensar(false); adicionarCiclo(JSON.parse(e.data)); });
+  fonte.addEventListener("info", (e) => mostrarInfo(JSON.parse(e.data)));
+  fonte.addEventListener("esquecido", () => {
+    pontos.length = 0;
+    $("fluxo").replaceChildren(el("p", { class: "vazio", id: "vazio" }, "Memória apagada. Recomeça a conversa."));
+    desenharAfeto();
+  });
+});
+desenharAfeto();
+</script>
+</body>
+</html>

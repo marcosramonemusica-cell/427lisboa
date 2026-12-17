@@ -50,6 +50,29 @@ class Agente:
         self.guardar()
         return difusao, saida
 
+    # ---------- para o painel ----------
+    def instantaneo(self, difusao: Difusao, saida: dict, estimulo: str | None) -> dict:
+        """Tudo o que aconteceu num ciclo, em JSON, para o painel web."""
+        return {
+            "ciclo": self.ciclo,
+            "estimulo": estimulo,
+            "propostas": [
+                {"origem": p.origem, "conteudo": p.conteudo, "pontuacao": s, "venceu": v}
+                for s, p, v in difusao.pontuacoes
+            ],
+            "pensamento": saida.get("pensamento", ""),
+            "resposta": saida.get("resposta", ""),
+            "confianca": saida.get("confianca"),
+            "afeto": self.afeto.estado(),
+            "atencao": {"historico": list(self.esquema.historico), "descricao": self.esquema.descricao(),
+                        "pesos": dict(self.espaco.pesos_atencao)},
+            "previsao": self.predicao.previsao,
+            "erro_previsao": self.predicao.ultimo_erro if estimulo else None,
+            "confianca_media": round(self.metacognicao.media(), 3),
+            "objetivos": self.objetivos.objetivos,
+            "memorias": len(self.memoria.episodios),
+        }
+
     # ---------- modelo de si ----------
     def resumo_estado(self) -> str:
         a = self.afeto.estado()

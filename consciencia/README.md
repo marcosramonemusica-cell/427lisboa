@@ -56,6 +56,26 @@ python main.py          # com o Claude (claude-opus-5-5)
 python main.py --offline  # sem API, só a arquitetura
 ```
 
+### Painel web
+
+```bash
+python painel.py            # ou: python painel.py --offline
+```
+
+Depois abra http://localhost:8427. O painel mostra, ciclo a ciclo:
+
+- **a competição pela atenção:** o que entrou na consciência, o que ficou de
+  fora e com que pontuação;
+- **o pensamento interior** e o que o agente diz;
+- **o afeto ao longo do tempo** (valência, ativação, curiosidade);
+- **a confiança, o erro de previsão, o foco da atenção e os objetivos.**
+
+O botão «Devaneio» põe o agente a pensar sozinho a cada N segundos. Para sozinho
+ao fim de 30 ciclos, para não gastar pedidos à API sem querer. O painel só está
+acessível no próprio computador (127.0.0.1).
+
+### Consola
+
 Comandos: `/pensar N` (N ciclos internos), `/estado`, `/esquecer`, `/sair`.
 Com `--silencioso` deixa de mostrar a competição pela atenção.
 
