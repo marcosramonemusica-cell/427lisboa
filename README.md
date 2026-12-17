@@ -8,3 +8,4 @@ Site e cardápio digital do 4.27.
 - `assets/styles.css`: visual (paleta oficial do 4.27)
 
 Publicado com GitHub Pages.
+- `consciencia/`: experiência à parte, um agente com arquitetura inspirada nas teorias da consciência (ver `consciencia/README.md`)
