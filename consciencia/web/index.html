@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da mente</title>
+<meta name="claude:search" content="Um agente experimental com arquitetura inspirada nas teorias científicas da consciência, com um painel que mostra os seus pensamentos em tempo real. Escreve-se ao agente ou deixa-se a pensar sozinho, e vê-se que ideias competem pela atenção, o pensamento interior, o afeto e as previsões. Fundo azul-marinho profundo, com um diagrama do espaço de trabalho global e cartões de cada ciclo cognitivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0d2d4d;--bg3:#123659;--linha:#1f4670;--ink:#ffffff;--ink2:#b5c8dc;--ink3:#7f9bb8;--ceu:#8fd3ff;--rosa:#ff5c8a;
+--m-percecao:#8fd3ff;--m-afeto:#ff5c8a;--m-memoria:#b3a4ff;--m-objetivos:#4fd18b;--m-predicao:#ffa05c;--m-metacognicao:#3fd6c4;--m-esquema_atencao:#f2c94c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:var(--ink)}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--linha);background:var(--bg3);cursor:pointer}
+button:hover{border-color:var(--ceu)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ceu);outline-offset:2px}
+button.ativo{background:#1d4f7a;border-color:var(--ceu)}
+button.prim{background:var(--rosa);border-color:var(--rosa);color:#2a0612;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+select{min-height:44px;border-radius:10px;border:1px solid var(--linha);background:var(--bg3);padding:0 10px;font-size:16px}
+.faixa{padding:28px 20px}
+.dentro{max-width:1240px;margin:0 auto}
+/* Faixa 1: o palco */
+.palco{background:linear-gradient(180deg,#0a2540 0%,#0c2a49 100%);border-bottom:1px solid var(--linha);padding-top:22px}
+.topo{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:14px}
+h1{font-size:15px;font-weight:500;margin:0;color:var(--ceu)}
+.meta{font-size:14px;color:var(--ink3)}
+.meta b{color:var(--ink2);font-weight:500;font-variant-numeric:tabular-nums}
+.grelha1{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:860px){.grelha1{grid-template-columns:minmax(0,1fr)}}
+.rotulo{font-size:13px;color:var(--ink3);margin:0 0 6px}
+.pensamento{font-size:clamp(24px,3.4vw,40px);line-height:1.12;font-weight:300;margin:0 0 18px;min-height:2.3em}
+.diz{border-left:2px solid var(--rosa);padding:4px 0 4px 14px;font-size:18px;margin:0 0 18px;display:none}
+.diz small{display:block;color:var(--ink3);font-size:13px}
+.estado{display:inline-flex;align-items:center;gap:8px;color:var(--ink3);font-size:14px}
+.ponto{width:9px;height:9px;border-radius:50%;background:var(--ink3)}
+.a-pensar .ponto{background:var(--rosa);animation:pulsar 1s infinite}
+@keyframes pulsar{50%{opacity:.25}}
+.teatro{position:relative}
+.teatro svg{display:block;width:100%;height:auto;aspect-ratio:1/0.82}
+.falar{display:flex;gap:10px;margin:22px 0 12px;flex-wrap:wrap}
+.falar input{flex:1 1 260px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--linha);background:var(--bg2);font-size:16px}
+.controlos{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.motor{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink3)}
+@media(max-width:600px){.motor{margin-left:0}}
+.aviso{font-size:14px;color:var(--ink2);margin:10px 0 0;min-height:1.4em}
+.aviso.erro{color:var(--rosa)}
+/* Faixa 2: fluxo + estado */
+.meio{background:var(--bg)}
+.grelha2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px}
+@media(max-width:960px){.grelha2{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:20px;font-weight:500;margin:0 0 14px}
+.vazio{color:var(--ink3)}
+.ciclo{background:var(--bg2);border:1px solid var(--linha);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+@media(prefers-reduced-motion:no-preference){.ciclo.novo{animation:entrar .35s ease-out}}
+@keyframes entrar{from{opacity:0;transform:translateY(-6px)}}
+.ciclo header{display:flex;justify-content:space-between;gap:10px;color:var(--ink3);font-size:13px;margin-bottom:6px}
+.tag{border:1px solid var(--linha);border-radius:99px;padding:0 8px;margin-left:6px}
+.tu{margin:0 0 8px}.tu span{color:var(--ink3)}
+.sec{font-size:13px;color:var(--ink3);margin:8px 0 2px}
+.prop{display:grid;grid-template-columns:150px 80px 38px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;padding:2px 0}
+.prop.fora{opacity:.5}
+@media(max-width:600px){.prop{grid-template-columns:120px 50px 34px;}.prop .txt{grid-column:1/-1;white-space:normal;padding-bottom:4px}}
+.mod{display:flex;align-items:center;gap:6px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod i{width:9px;height:9px;border-radius:2px;flex:none}
+.barra{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.barra div{height:100%;border-radius:0 4px 4px 0}
+.num{font-variant-numeric:tabular-nums;color:var(--ink3);text-align:right;font-size:13px}
+.txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pens{margin:10px 0 0;font-style:italic;color:var(--ink2)}
+.pens small,.resp small{display:block;font-style:normal;color:var(--ink3);font-size:13px}
+.resp{margin:8px 0 0;padding:8px 12px;background:var(--bg3);border-radius:10px}
+.cartao{background:var(--bg2);border:1px solid var(--linha);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cartao h3{font-size:14px;font-weight:500;color:var(--ink2);margin:0 0 8px}
+.humor{font-size:30px;font-weight:300;line-height:1.1;margin-bottom:6px}
+.leg{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--ink3)}
+.leg span::before{content:"";display:inline-block;width:12px;height:2px;margin-right:5px;vertical-align:middle;background:var(--c)}
+.leg b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.graf{position:relative;margin-top:6px}
+.graf svg{display:block;width:100%;height:140px}
+.dica{position:absolute;top:4px;pointer-events:none;background:#06182b;border:1px solid var(--linha);border-radius:8px;padding:6px 9px;font-size:13px;white-space:nowrap;display:none}
+.mos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.mos div{background:var(--bg2);border:1px solid var(--linha);border-radius:14px;padding:12px 14px}
+.mos small{display:block;color:var(--ink3);font-size:13px}
+.mos b{font-size:28px;font-weight:300;font-variant-numeric:tabular-nums}
+.lat{display:grid;grid-template-columns:130px minmax(0,1fr) 22px;gap:8px;align-items:center;font-size:14px;padding:2px 0}
+.obj{font-size:14px;margin-bottom:8px}
+.obj .barra{height:6px;margin-top:4px}.obj .barra div{background:var(--m-objetivos)}
+.nota{font-size:13px;color:var(--ink3);margin:8px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Faixa 3: como funciona */
+.fim{background:#081f37;border-top:1px solid var(--linha)}
+.grelha3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.fim p{color:var(--ink2);margin:0 0 10px;font-size:15px}
+.ind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px}
+.ind span:nth-child(even){color:var(--ink3);text-align:right}
+.ind .sim{color:var(--m-objetivos)}.ind .parc{color:var(--m-esquema_atencao)}.ind .nao{color:var(--rosa)}
+/* diálogo */
+dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--linha);border-radius:14px;max-width:420px;padding:20px}
+dialog::backdrop{background:rgba(2,10,20,.6)}
+dialog p{margin:0 0 16px;color:var(--ink2)}
+dialog .bts{display:flex;gap:8px;justify-content:flex-end}
+</style>
+</head>
+<body>
+
+<section class="faixa palco">
+  <div class="dentro">
+    <div class="topo">
+      <h1>Painel da mente</h1>
+      <span class="meta">ciclo <b id="ciclo">0</b> · memórias <b id="nMem">0</b> · <span id="ondeMem">a carregar a memória…</span></span>
+      <span class="estado" id="estado"><span class="ponto"></span><span id="estadoTxt">em repouso</span></span>
+    </div>
+    <div class="grelha1">
+      <div>
+        <p class="rotulo">Pensamento atual</p>
+        <p class="pensamento" id="pensamento">Ainda não pensei em nada. Diz-me alguma coisa, ou deixa-me devanear.</p>
+        <div class="diz" id="diz"><small>diz</small><span id="dizTxt"></span></div>
+      </div>
+      <div class="teatro">
+        <svg id="teatro" role="img" aria-label="Espaço de trabalho global: os módulos à volta competem pelos dois lugares no centro"></svg>
+      </div>
+    </div>
+    <form class="falar" id="formFalar">
+      <input type="text" id="texto" placeholder="Diz alguma coisa ao agente…" autocomplete="off" maxlength="1000" aria-label="Mensagem para o agente">
+      <button type="submit" class="prim" id="btnEnviar">Enviar</button>
+    </form>
+    <div class="controlos">
+      <button id="btnPensar" type="button">Pensar uma vez</button>
+      <button id="btnDevaneio" type="button">Devaneio: desligado</button>
+      <select id="intervalo" aria-label="Intervalo do devaneio">
+        <option value="5">a cada 5 s</option>
+        <option value="10" selected>a cada 10 s</option>
+        <option value="20">a cada 20 s</option>
+        <option value="40">a cada 40 s</option>
+      </select>
+      <button id="btnEsquecer" type="button">Esquecer tudo</button>
+      <label class="motor">motor
+        <select id="motor" aria-label="Motor de linguagem">
+          <option value="claude">Claude</option>
+          <option value="offline">regras simples (offline)</option>
+        </select>
+      </label>
+    </div>
+    <p class="aviso" id="aviso" role="status"></p>
+  </div>
+</section>
+
+<section class="faixa meio">
+  <div class="dentro grelha2">
+    <div>
+      <h2>Fluxo de consciência</h2>
+      <div id="fluxo"><p class="vazio" id="vazio">Os ciclos aparecem aqui, o mais recente em cima.</p></div>
+    </div>
+    <aside>
+      <div class="cartao">
+        <h3>Afeto (estado funcional, não um sentimento)</h3>
+        <div class="humor" id="humor">sereno</div>
+        <div class="leg">
+          <span style="--c:var(--ceu)">valência <b id="vVal">0.00</b></span>
+          <span style="--c:var(--m-predicao)">ativação <b id="vAti">0.30</b></span>
+          <span style="--c:var(--m-objetivos)">curiosidade <b id="vCur">0.60</b></span>
+        </div>
+        <div class="graf"><svg id="grafAfeto" role="img" aria-label="Afeto ao longo dos ciclos"></svg><div class="dica" id="dica"></div></div>
+        <table class="sr" id="tabAfeto"></table>
+      </div>
+      <div class="mos">
+        <div><small>Confiança média</small><b id="tConf">—</b></div>
+        <div><small>Erro de previsão</small><b id="tErro">—</b></div>
+      </div>
+      <div class="cartao">
+        <h3>Esquema de atenção</h3>
+        <div id="atencao"><p class="nota">Ainda sem histórico.</p></div>
+        <p class="nota" id="atDesc"></p>
+      </div>
+      <div class="cartao">
+        <h3>O que espero a seguir</h3>
+        <p style="margin:0;font-style:italic" id="previsao">(ainda sem previsão)</p>
+      </div>
+      <div class="cartao">
+        <h3>Objetivos</h3>
+        <div id="objetivos"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="faixa fim">
+  <div class="dentro">
+    <h2>Como funciona</h2>
+    <div class="grelha3">
+      <div>
+        <p>Em cada ciclo, sete módulos propõem ideias ao mesmo tempo. Só duas cabem no espaço de trabalho global, ao centro do diagrama. O peso de cada módulo muda com o estado interno: com a curiosidade alta, as memórias ganham força.</p>
+        <p>O que ganha é difundido a todos os módulos. O afeto muda, a memória guarda, a previsão é comparada com o que acontece. O motor de linguagem só vê o que ganhou.</p>
+      </div>
+      <div>
+        <p><b>Não é consciente.</b> Não se sabe o que faria um sistema sê-lo. Esta é uma forma de testar, na prática, os indicadores propostos por Butlin, Long e outros (2023).</p>
+        <p>Com o motor «Claude», cada ciclo pede uma resposta ao Claude e conta para os seus limites de utilização. O devaneio para sozinho ao fim de 30 ciclos.</p>
+      </div>
+      <div class="ind" aria-label="Indicadores cobertos">
+        <span>Módulos especializados em paralelo</span><span class="sim">sim</span>
+        <span>Espaço de capacidade limitada</span><span class="sim">sim</span>
+        <span>Difusão global</span><span class="sim">sim</span>
+        <span>Atenção dependente do estado</span><span class="sim">sim</span>
+        <span>Processamento recorrente</span><span class="parc">grosseiro</span>
+        <span>Esquema de atenção</span><span class="parc">simples</span>
+        <span>Metacognição</span><span class="parc">parcial</span>
+        <span>Processamento preditivo</span><span class="parc">parcial</span>
+        <span>Agência e objetivos</span><span class="parc">parcial</span>
+        <span>Corpo e interação física</span><span class="nao">não existe</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog id="dialogo"><p id="dialogoTxt"></p><div class="bts"><button type="button" id="dlgNao">Cancelar</button><button type="button" class="prim" id="dlgSim">Continuar</button></div></dialog>
+
+<script>
+{
+const $ = (i) => document.getElementById(i);
+const NOMES = {percecao:"perceção",afeto:"afeto",memoria:"memória",objetivos:"objetivos",predicao:"previsão",metacognicao:"metacognição",esquema_atencao:"esquema de atenção"};
+const ORDEM = ["percecao","afeto","memoria","objetivos","predicao","metacognicao","esquema_atencao"];
+const cor = (m) => `var(--m-${m})`;
+const lim = (x, a, b) => Math.max(a, Math.min(b, x));
+const fmt = (x, d = 2) => (x == null || isNaN(x) ? "—" : Number(x).toFixed(d));
+function el(tag, attrs = {}, ...filhos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "class" ? (n.className = v) : k === "style" ? (n.style.cssText = v) : n.setAttribute(k, v);
+  for (const f of filhos) if (f != null) n.append(f);
+  return n;
+}
+
+// ================= A mente (o mesmo modelo do projeto em Python) =================
+const POS = new Set("bom boa obrigado obrigada gosto adoro feliz ótimo otimo incrível incrivel fixe bonito sim perfeito amor".split(" "));
+const NEG = new Set("mau má triste odeio detesto errado não nao pior medo raiva chato aborrecido horrível horrivel morte".split(" "));
+const PARAGENS = new Set("a o e de do da que um uma é em para com os as no na se eu tu me te isso isto".split(" "));
+const tokens = (t) => (t.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+const palavras = (t) => new Set(tokens(t).filter((p) => !PARAGENS.has(p) && p.length > 2));
+const prop = (origem, conteudo, saliencia) => ({ origem, conteudo, saliencia: lim(saliencia, 0, 1) });
+
+function novoEstado() {
+  return {
+    ciclo: 0,
+    afeto: { valencia: 0, ativacao: 0.3, curiosidade: 0.6 },
+    episodios: [],
+    objetivos: [{ descricao: "compreender a pessoa com quem falo", progresso: 0 }, { descricao: "perceber melhor os meus próprios estados internos", progresso: 0 }],
+    previsao: "", ultimoErro: 0,
+    confiancas: [], alertas: [],
+    atencao: [], pesos: {}, ultimas: [],
+    historico: [],
+  };
+}
+let E = novoEstado();
+
+function rotulo(a) {
+  if (a.ativacao > 0.6) return a.valencia >= 0 ? "entusiasmado" : "inquieto";
+  if (a.valencia > 0.3) return "contente";
+  if (a.valencia < -0.3) return "em baixo";
+  return a.curiosidade > 0.6 ? "curioso" : "sereno";
+}
+const mediaConf = () => (E.confiancas.length ? E.confiancas.reduce((s, x) => s + x, 0) / E.confiancas.length : 0.5);
+function focoDominante() {
+  if (!E.atencao.length) return null;
+  const c = {}; for (const m of E.atencao) c[m] = (c[m] || 0) + 1;
+  return Object.entries(c).sort((a, b) => b[1] - a[1])[0][0];
+}
+const descAtencao = () => { const f = focoDominante(); return f ? `A minha atenção tem estado sobretudo em «${NOMES[f]}».` : "Ainda não sei onde está a minha atenção."; };
+
+function recordar(pista, n = 1) {
+  const alvo = palavras(pista); if (!alvo.size) return [];
+  return E.episodios.map((ep) => { const c = ep.palavras.filter((p) => alvo.has(p)).length; return [c / alvo.size, ep]; })
+    .filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).slice(0, n).map(([, ep]) => ep);
+}
+
+const MODULOS = {
+  percecao: {
+    propor: (c) => (c.estimulo ? [prop("percecao", `Alguém disse: «${c.estimulo}»`, 0.95)] : []),
+    receber() {},
+  },
+  afeto: {
+    propor: () => { const a = E.afeto; return [prop("afeto", `Sinto-me ${rotulo(a)} (estado funcional).`, Math.abs(a.valencia) * 0.5 + a.ativacao * 0.5)]; },
+    receber(d, c) {
+      const a = E.afeto;
+      a.valencia *= 0.9; a.ativacao = 0.3 + (a.ativacao - 0.3) * 0.85;
+      const ws = new Set(tokens(d.vencedoras.map((p) => p.conteudo).join(" ")));
+      let pos = 0, neg = 0; for (const w of ws) { if (POS.has(w)) pos++; if (NEG.has(w)) neg++; }
+      a.valencia += 0.15 * pos - 0.15 * neg;
+      if (c.estimulo) a.ativacao += 0.15;
+      if (typeof c.saida.valencia === "number") a.valencia = 0.6 * a.valencia + 0.4 * c.saida.valencia;
+      const s = c.surpresa || 0;
+      a.ativacao += 0.2 * s;
+      a.curiosidade = Math.min(1, a.curiosidade * 0.95 + 0.25 * s + 0.03);
+      a.valencia = lim(a.valencia, -1, 1); a.ativacao = lim(a.ativacao, 0, 1);
+    },
+  },
+  memoria: {
+    propor(c) {
+      const pista = c.estimulo || (E.ultimas.map((p) => p.conteudo).join(" "));
+      return recordar(pista).map((ep) => prop("memoria", `Lembro-me (ciclo ${ep.ciclo}): ${ep.texto.replace(/\n/g, " / ").slice(0, 160)}`, 0.35 + 0.4 * Math.min(1, ep.palavras.length / 10)));
+    },
+    receber(d, c) {
+      const texto = d.vencedoras.filter((p) => p.origem !== "memoria").map((p) => `[${NOMES[p.origem]}] ${p.conteudo}`).join("\n");
+      if (!texto) return;
+      E.episodios.push({ ciclo: E.ciclo, quando: Date.now(), texto, pensamento: c.saida.pensamento || "", palavras: [...palavras(texto)] });
+      E.episodios = E.episodios.slice(-150);
+    },
+  },
+  objetivos: {
+    propor() {
+      const p = E.objetivos.filter((o) => o.progresso < 1); if (!p.length) return [];
+      const o = p.reduce((a, b) => (b.progresso < a.progresso ? b : a));
+      return [prop("objetivos", `Quero ${o.descricao}.`, 0.3 + 0.4 * (1 - o.progresso))];
+    },
+    receber(d, c) {
+      const novo = (c.saida.novo_objetivo || "").trim().slice(0, 120);
+      if (novo && !E.objetivos.some((o) => o.descricao === novo)) { E.objetivos.push({ descricao: novo, progresso: 0 }); E.objetivos = E.objetivos.slice(-6); }
+      for (const o of E.objetivos) if (d.vencedoras.some((p) => p.conteudo.includes(o.descricao))) o.progresso = Math.min(1, o.progresso + 0.05);
+    },
+  },
+  predicao: {
+    propor(c) {
+      if (!(c.estimulo && E.previsao)) return [];
+      const a = palavras(E.previsao), b = palavras(c.estimulo);
+      const inter = [...a].filter((x) => b.has(x)).length, uni = new Set([...a, ...b]).size;
+      E.ultimoErro = !a.size || !b.size ? 0.5 : 1 - inter / uni;
+      c.surpresa = E.ultimoErro;
+      return E.ultimoErro > 0.7 ? [prop("predicao", `Isto surpreende-me: esperava algo como «${E.previsao.slice(0, 80)}».`, 0.4 + 0.4 * E.ultimoErro)] : [];
+    },
+    receber(d, c) { if (c.saida.previsao) E.previsao = String(c.saida.previsao).slice(0, 200); },
+  },
+  metacognicao: {
+    propor() {
+      const r = [];
+      if (E.confiancas.length && E.confiancas.at(-1) < 0.4) r.push(prop("metacognicao", "Não tenho a certeza do que pensei há pouco; posso estar enganado.", 0.6));
+      if (E.alertas.length) { r.push(prop("metacognicao", E.alertas.at(-1), 0.5)); E.alertas = []; }
+      return r;
+    },
+    receber(d, c) {
+      if (typeof c.saida.confianca === "number") { E.confiancas.push(c.saida.confianca); E.confiancas = E.confiancas.slice(-10); }
+      const o = d.vencedoras.map((p) => p.origem);
+      if (o.length > 1 && new Set(o).size === 1) E.alertas.push(`Reparo que a minha atenção está presa em «${NOMES[o[0]]}».`);
+    },
+  },
+  esquema_atencao: {
+    propor: (c) => (E.ciclo % 4 === 0 && E.atencao.length ? [prop("esquema_atencao", descAtencao(), 0.4)] : []),
+    receber(d) { for (const p of d.vencedoras) E.atencao.push(p.origem); E.atencao = E.atencao.slice(-12); },
+  },
+};
+
+function pesosSugeridos() {
+  const a = E.afeto, p = {}, f = focoDominante();
+  if (f && E.atencao.filter((m) => m === f).length > 6) p[f] = 0.7;
+  p.memoria = 0.8 + 0.6 * a.curiosidade;
+  p.afeto = 0.7 + 0.8 * a.ativacao;
+  p.predicao = 0.7 + 0.4 * a.curiosidade;
+  return p;
+}
+
+function competir(propostas) {
+  for (const [k, v] of Object.entries(pesosSugeridos())) E.pesos[k] = lim(v, 0.1, 3);
+  const pont = propostas.map((p) => {
+    let s = p.saliencia * (E.pesos[p.origem] ?? 1);
+    if (E.ultimas.some((u) => u.conteudo === p.conteudo)) s *= 0.4;
+    return { ...p, pontuacao: Math.round(s * 1000) / 1000 };
+  }).sort((a, b) => b.pontuacao - a.pontuacao);
+  pont.forEach((p, i) => (p.venceu = i < 2));
+  return { vencedoras: pont.filter((p) => p.venceu), perdedoras: pont.filter((p) => !p.venceu), todas: pont };
+}
+
+function resumoEstado() {
+  const a = E.afeto;
+  return `Afeto: ${rotulo(a)} (valência ${fmt(a.valencia)}, ativação ${fmt(a.ativacao)}, curiosidade ${fmt(a.curiosidade)})\n` +
+    `Objetivos: ${E.objetivos.map((o) => o.descricao).join("; ")}\n` +
+    `Confiança média recente: ${fmt(mediaConf())}\nAtenção: ${descAtencao()}\n` +
+    `Última previsão: ${E.previsao || "(nenhuma)"}\nCiclo: ${E.ciclo}; memórias guardadas: ${E.episodios.length}`;
+}
+
+// ================= Motores de linguagem =================
+const SISTEMA = `És o "motor de linguagem" de um agente experimental com arquitetura cognitiva inspirada nas teorias científicas da consciência (espaço de trabalho global, metacognição, esquema de atenção, processamento preditivo).
+Respondes como o agente, na primeira pessoa, em português de Portugal, baseando-te só no CONTEÚDO CONSCIENTE e no ESTADO INTERNO.
+Honestidade: o agente não afirma ser consciente nem ter sentimentos reais. Fala dos seus estados como estados funcionais e, se lhe perguntarem, diz que não se sabe se tem experiência subjetiva.
+Responde APENAS com um objeto JSON com estas chaves:
+- "pensamento": monólogo interior curto (1 a 3 frases);
+- "resposta": o que o agente diz em voz alta à pessoa; "" se for um ciclo interno ou se não houver nada a dizer;
+- "confianca": número de 0 a 1, quão fiável é o que pensaste;
+- "valencia": número de -1 a 1, avaliação afetiva do momento;
+- "previsao": numa frase curta, o que esperas que a pessoa diga ou faça a seguir;
+- "novo_objetivo": um objetivo novo que surja naturalmente, ou "".`;
+
+function motorOffline(consciente, externo) {
+  const linhas = consciente.map((p) => p.conteudo);
+  const foco = linhas[0] || "nada em particular";
+  const r = (l) => l[Math.floor(Math.random() * l.length)];
+  let pensamento = r([`Estou a pensar nisto: ${foco}`, `O que me ocupa agora: ${foco}`, `Reparo em: ${foco}`]);
+  if (linhas[1]) pensamento += ` E também: ${linhas[1]}`;
+  let resposta = "";
+  if (externo) {
+    resposta = r(["Ouvi-te. Estou a tentar perceber o que isso significa para mim.", "Interessante. Diz-me mais.", "Isso ficou na minha atenção. Porque é que dizes isso?"]);
+    if (linhas.some((l) => l.startsWith("Lembro-me"))) resposta += " Lembra-me algo de antes.";
+  }
+  const fala = consciente.find((p) => p.origem === "percecao");
+  return { pensamento, resposta, confianca: Math.round((0.3 + Math.random() * 0.5) * 100) / 100,
+    previsao: fala ? fala.conteudo.replace(/^Alguém disse: «|»$/g, "") : "", novo_objetivo: "" };
+}
+
+let sample = null;
+async function motorClaude(d, externo) {
+  const recente = E.historico.slice(-6).map((h) => `ciclo ${h.ciclo}: ${h.estimulo ? `a pessoa disse «${h.estimulo}»; ` : ""}pensei «${h.pensamento}»${h.resposta ? `; disse «${h.resposta}»` : ""}`).join("\n");
+  const pedido = `${SISTEMA}\n\nCICLOS ANTERIORES (para continuidade):\n${recente || "(nenhum)"}\n\n` +
+    `${externo ? "Há uma pessoa a falar contigo." : "Ciclo interno: ninguém falou."}\n\n` +
+    `CONTEÚDO CONSCIENTE:\n${d.vencedoras.map((p) => `[${NOMES[p.origem]}] ${p.conteudo}`).join("\n")}\n\n` +
+    `ESTADO INTERNO:\n${resumoEstado()}\n\nINCONSCIENTE (fora da atenção):\n${d.perdedoras.map((p) => `[${NOMES[p.origem]}] ${p.conteudo}`).join("\n") || "(nada)"}`;
+  const v = await sample.json(pedido, { cache: false });
+  const num = (x, a, b, def) => (typeof x === "number" && isFinite(x) ? lim(x, a, b) : def);
+  return {
+    pensamento: String(v?.pensamento ?? "").slice(0, 600),
+    resposta: String(v?.resposta ?? "").slice(0, 1500).trim(),
+    confianca: num(v?.confianca, 0, 1, 0.5),
+    valencia: num(v?.valencia, -1, 1, undefined),
+    previsao: String(v?.previsao ?? "").slice(0, 200),
+    novo_objetivo: String(v?.novo_objetivo ?? "").slice(0, 120),
+  };
+}
+
+// ================= O ciclo cognitivo =================
+let ocupado = false;
+async function passo(estimulo) {
+  if (ocupado) return;
+  ocupado = true; aPensar(true); aviso("");
+  try {
+    E.ciclo++;
+    const c = { estimulo, saida: {}, surpresa: 0 };
+    const propostas = ORDEM.flatMap((m) => MODULOS[m].propor(c));
+    const d = competir(propostas);
+    desenharTeatro(d.todas);
+    let saida;
+    if ($("motor").value === "claude" && sample) {
+      try { saida = await motorClaude(d, !!estimulo); }
+      catch (e) {
+        if (e?.code === "rate_limited") { pararDevaneio(); aviso("O Claude pediu uma pausa (limite de utilização). Usei as regras simples neste ciclo.", true); }
+        else if (e?.code === "not_granted") { aviso("Sem autorização para usar o Claude. Passei para as regras simples.", true); $("motor").value = "offline"; }
+        else aviso("O Claude não respondeu a este ciclo. Usei as regras simples.", true);
+        saida = motorOffline(d.vencedoras, !!estimulo);
+      }
+    } else saida = motorOffline(d.vencedoras, !!estimulo);
+    c.saida = saida;
+    for (const m of ORDEM) MODULOS[m].receber(d, c);
+    E.ultimas = d.vencedoras.map(({ origem, conteudo }) => ({ origem, conteudo }));
+    const evento = {
+      ciclo: E.ciclo, quando: Date.now(), estimulo: estimulo || null,
+      propostas: d.todas.map(({ origem, conteudo, pontuacao, venceu }) => ({ origem, conteudo, pontuacao, venceu })),
+      pensamento: saida.pensamento, resposta: estimulo ? saida.resposta : "", confianca: saida.confianca,
+      afeto: { ...E.afeto }, erro: estimulo && E.previsao ? E.ultimoErro : null,
+    };
+    E.historico.push(evento); E.historico = E.historico.slice(-25);
+    mostrarCiclo(evento, true);
+    atualizarLateral();
+    guardar();
+  } finally { ocupado = false; aPensar(false); }
+}
+
+// ================= Desenho =================
+function aPensar(s) { $("estado").classList.toggle("a-pensar", s); $("estadoTxt").textContent = s ? "a pensar…" : "em repouso"; for (const b of ["btnEnviar", "btnPensar"]) $(b).disabled = s; }
+function aviso(t, erro = false) { $("aviso").textContent = t; $("aviso").classList.toggle("erro", erro); }
+
+function cartao(ev, novo) {
+  const card = el("article", { class: "ciclo" + (novo ? " novo" : "") },
+    el("header", {}, el("span", {}, `Ciclo ${ev.ciclo}`, el("span", { class: "tag" }, ev.estimulo ? "alguém falou" : "ciclo interno")),
+      el("span", {}, new Date(ev.quando).toLocaleTimeString("pt-PT"))));
+  if (ev.estimulo) card.append(el("p", { class: "tu" }, el("span", {}, "tu: "), ev.estimulo));
+  const max = Math.max(1, ...ev.propostas.map((p) => p.pontuacao));
+  for (const [t, l] of [["Consciente", ev.propostas.filter((p) => p.venceu)], ["Ficou de fora", ev.propostas.filter((p) => !p.venceu)]]) {
+    if (!l.length) continue;
+    card.append(el("div", { class: "sec" }, t));
+    for (const p of l) card.append(el("div", { class: "prop" + (p.venceu ? "" : " fora"), title: p.conteudo },
+      el("span", { class: "mod" }, el("i", { style: `background:${cor(p.origem)}` }), NOMES[p.origem]),
+      el("div", { class: "barra" }, el("div", { style: `width:${(p.pontuacao / max) * 100}%;background:${cor(p.origem)}` })),
+      el("span", { class: "num" }, fmt(p.pontuacao)),
+      el("span", { class: "txt" }, p.conteudo)));
+  }
+  if (ev.pensamento) card.append(el("p", { class: "pens" }, el("small", {}, `pensa · confiança ${fmt(ev.confianca)}`), ev.pensamento));
+  if (ev.resposta) card.append(el("div", { class: "resp" }, el("small", {}, "diz"), ev.resposta));
+  return card;
+}
+
+function mostrarCiclo(ev, novo) {
+  $("vazio")?.remove();
+  $("fluxo").prepend(cartao(ev, novo));
+  while ($("fluxo").children.length > 25) $("fluxo").lastChild.remove();
+  $("pensamento").textContent = ev.pensamento || "…";
+  $("diz").style.display = ev.resposta ? "block" : "none";
+  $("dizTxt").textContent = ev.resposta || "";
+  desenharTeatro(ev.propostas);
+}
+
+let ultimasPropostas = [];
+function desenharTeatro(propostas) {
+  ultimasPropostas = propostas || [];
+  const svg = $("teatro"), L = svg.clientWidth || 480, A = Math.round(L * 0.82);
+  svg.setAttribute("viewBox", `0 0 ${L} ${A}`);
+  const cx = L / 2, cy = A / 2, R = Math.min(L, A) * 0.36, rc = Math.min(L, A) * 0.14;
+  const porMod = {};
+  for (const p of ultimasPropostas) if (!porMod[p.origem] || p.pontuacao > porMod[p.origem].pontuacao) porMod[p.origem] = p;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#1f4670" stroke-dasharray="2 6"/>`;
+  const pos = ORDEM.map((m, i) => { const a = -Math.PI / 2 + (i / ORDEM.length) * Math.PI * 2; return [m, cx + R * Math.cos(a), cy + R * Math.sin(a), a]; });
+  for (const [m, x, y] of pos) {
+    const p = porMod[m];
+    if (p) s += `<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="${cor(m)}" stroke-width="${p.venceu ? 3 : 1}" opacity="${p.venceu ? 0.95 : 0.25}" ${p.venceu ? "" : 'stroke-dasharray="3 5"'}/>`;
+  }
+  s += `<circle cx="${cx}" cy="${cy}" r="${rc}" fill="#123659" stroke="#8fd3ff" stroke-width="1.5"/>`;
+  s += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#ffffff" font-size="${Math.max(12, rc * 0.2)}" font-weight="500">espaço global</text>`;
+  const venc = ultimasPropostas.filter((p) => p.venceu).length;
+  s += `<text x="${cx}" y="${cy + rc * 0.28}" text-anchor="middle" fill="#b5c8dc" font-size="${Math.max(12, rc * 0.17)}">${venc} de 2 lugares</text>`;
+  for (const [m, x, y, a] of pos) {
+    const p = porMod[m], r = 7 + (p ? p.pontuacao : 0) * 14;
+    s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${p ? cor(m) : "#0a2540"}" stroke="${cor(m)}" stroke-width="2" opacity="${p ? (p.venceu ? 1 : 0.55) : 0.6}"/>`;
+    const fora = Math.cos(a) >= 0.2 ? "start" : Math.cos(a) <= -0.2 ? "end" : "middle";
+    const lx = x + Math.cos(a) * (r + 8), ly = y + Math.sin(a) * (r + 8) + (Math.abs(Math.cos(a)) < 0.2 ? (Math.sin(a) < 0 ? -4 : 14) : 4);
+    s += `<text x="${lx}" y="${ly}" text-anchor="${fora}" fill="${p && p.venceu ? "#ffffff" : "#b5c8dc"}" font-size="13" font-weight="${p && p.venceu ? 600 : 400}">${esc(NOMES[m])}${p ? " " + fmt(p.pontuacao) : ""}</text>`;
+  }
+  svg.innerHTML = s;
+}
+const roT = new ResizeObserver(() => desenharTeatro(ultimasPropostas)); roT.observe($("teatro"));
+
+const SERIES = [["valencia", "valência", "var(--ceu)"], ["ativacao", "ativação", "var(--m-predicao)"], ["curiosidade", "curiosidade", "var(--m-objetivos)"]];
+function desenharAfeto() {
+  const svg = $("grafAfeto"), pts = E.historico.map((h) => ({ ciclo: h.ciclo, ...h.afeto }));
+  const L = svg.clientWidth || 320, A = 140, m = { e: 28, d: 8, t: 8, b: 18 }, n = pts.length;
+  svg.setAttribute("viewBox", `0 0 ${L} ${A}`);
+  const x = (i) => m.e + (n <= 1 ? 0 : (i / (n - 1)) * (L - m.e - m.d));
+  const y = (v) => m.t + ((1 - v) / 2) * (A - m.t - m.b);
+  let s = "";
+  for (const v of [1, 0, -1]) s += `<line x1="${m.e}" x2="${L - m.d}" y1="${y(v)}" y2="${y(v)}" stroke="#1f4670" stroke-width="${v ? 0.6 : 1}"/><text x="${m.e - 6}" y="${y(v) + 4}" fill="#7f9bb8" font-size="11" text-anchor="end">${v}</text>`;
+  if (n) s += `<text x="${m.e}" y="${A - 3}" fill="#7f9bb8" font-size="11">ciclo ${pts[0].ciclo}</text><text x="${L - m.d}" y="${A - 3}" fill="#7f9bb8" font-size="11" text-anchor="end">ciclo ${pts[n - 1].ciclo}</text>`;
+  for (const [k, , c] of SERIES) {
+    if (n > 1) s += `<path d="${pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join("")}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+    if (n) s += `<circle cx="${x(n - 1)}" cy="${y(pts[n - 1][k])}" r="4" fill="${c}" stroke="#0d2d4d" stroke-width="2"/>`;
+  }
+  s += `<line id="mira" y1="${m.t}" y2="${A - m.b}" stroke="#7f9bb8" visibility="hidden"/><rect id="zona" x="${m.e}" y="0" width="${L - m.e - m.d}" height="${A}" fill="transparent"/>`;
+  svg.innerHTML = s;
+  const zona = svg.querySelector("#zona"), mira = svg.querySelector("#mira"), dica = $("dica");
+  const mover = (cx) => {
+    if (!n) return;
+    const r = svg.getBoundingClientRect(), px = ((cx - r.left) / r.width) * L;
+    const i = n <= 1 ? 0 : lim(Math.round(((px - m.e) / (L - m.e - m.d)) * (n - 1)), 0, n - 1), p = pts[i];
+    mira.setAttribute("x1", x(i)); mira.setAttribute("x2", x(i)); mira.setAttribute("visibility", "visible");
+    dica.replaceChildren(el("div", { style: "color:var(--ink3)" }, `Ciclo ${p.ciclo} · ${rotulo(p)}`), ...SERIES.map(([k, nome, c]) => el("div", {}, el("span", { style: `display:inline-block;width:10px;height:2px;vertical-align:middle;margin-right:6px;background:${c}` }), `${nome} ${fmt(p[k])}`)));
+    dica.style.display = "block";
+    dica.style.left = Math.min((x(i) / L) * r.width + 10, r.width - dica.offsetWidth) + "px";
+  };
+  zona.onpointermove = (e) => mover(e.clientX);
+  zona.onpointerleave = () => { dica.style.display = "none"; mira.setAttribute("visibility", "hidden"); };
+  $("tabAfeto").replaceChildren(el("caption", {}, "Afeto por ciclo"), el("tr", {}, el("th", {}, "ciclo"), ...SERIES.map(([, nome]) => el("th", {}, nome))),
+    ...pts.map((p) => el("tr", {}, el("td", {}, p.ciclo), ...SERIES.map(([k]) => el("td", {}, fmt(p[k]))))));
+}
+const roA = new ResizeObserver(desenharAfeto); roA.observe($("grafAfeto"));
+
+function atualizarLateral() {
+  const a = E.afeto;
+  $("ciclo").textContent = E.ciclo; $("nMem").textContent = E.episodios.length;
+  $("humor").textContent = rotulo(a); $("vVal").textContent = fmt(a.valencia); $("vAti").textContent = fmt(a.ativacao); $("vCur").textContent = fmt(a.curiosidade);
+  $("tConf").textContent = E.confiancas.length ? fmt(mediaConf()) : "—";
+  const ultErro = [...E.historico].reverse().find((h) => h.erro != null);
+  $("tErro").textContent = ultErro ? fmt(ultErro.erro) : "—";
+  $("previsao").textContent = E.previsao || "(ainda sem previsão)";
+  const c = {}; for (const m of E.atencao) c[m] = (c[m] || 0) + 1;
+  const l = Object.entries(c).sort((x, y) => y[1] - x[1]), mx = Math.max(1, ...l.map((x) => x[1]));
+  if (l.length) $("atencao").replaceChildren(...l.map(([m, k]) => el("div", { class: "lat" },
+    el("span", { class: "mod" }, el("i", { style: `background:${cor(m)}` }), NOMES[m]),
+    el("div", { class: "barra" }, el("div", { style: `width:${(k / mx) * 100}%;background:${cor(m)}` })), el("span", { class: "num" }, k))));
+  else $("atencao").replaceChildren(el("p", { class: "nota" }, "Ainda sem histórico."));
+  $("atDesc").textContent = E.atencao.length ? descAtencao() + " Contagem dos últimos 12 conteúdos conscientes." : "";
+  $("objetivos").replaceChildren(...E.objetivos.map((o) => el("div", { class: "obj" },
+    el("div", { style: "display:flex;justify-content:space-between;gap:8px" }, el("span", {}, o.descricao), el("span", { class: "num" }, `${Math.round(o.progresso * 100)}%`)),
+    el("div", { class: "barra" }, el("div", { style: `width:${o.progresso * 100}%` })))));
+  desenharAfeto();
+}
+
+// ================= Memória entre visitas (db privado de cada pessoa) =================
+let doc = null, gravando = Promise.resolve();
+function guardar() {
+  if (!doc) return;
+  const copia = JSON.parse(JSON.stringify(E));
+  gravando = gravando.then(() => doc.set(copia)).catch(() => aviso("Não consegui guardar a memória deste ciclo.", true));
+}
+async function ligarMemoria() {
+  try {
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!db || !user) throw 0;
+    const id = await user.id();
+    doc = db.doc(`data/users/${id}/mente`);
+    const snap = await Promise.race([doc.get(), new Promise((_, r) => setTimeout(() => r("tempo"), 10000))]);
+    if (snap.exists && E.ciclo === 0) {
+      E = Object.assign(novoEstado(), JSON.parse(JSON.stringify(snap.data())));
+      $("fluxo").replaceChildren();
+      for (const h of E.historico) mostrarCiclo(h, false);
+      const ult = E.historico.at(-1);
+      if (ult) { $("pensamento").textContent = ult.pensamento; }
+      atualizarLateral();
+    }
+    $("ondeMem").textContent = "a memória fica guardada na sua conta";
+  } catch {
+    doc = null;
+    $("ondeMem").textContent = "memória só nesta visita";
+  }
+}
+
+// ================= Controlos =================
+const MAX_DEV = 30;
+let devaneio = { ativo: false, restantes: 0, timer: null };
+function pararDevaneio() { clearInterval(devaneio.timer); devaneio = { ativo: false, restantes: 0, timer: null }; botaoDevaneio(); }
+function botaoDevaneio() { $("btnDevaneio").classList.toggle("ativo", devaneio.ativo); $("btnDevaneio").textContent = devaneio.ativo ? `Devaneio: ligado (faltam ${devaneio.restantes})` : "Devaneio: desligado"; }
+function ligarDevaneio() {
+  clearInterval(devaneio.timer);
+  devaneio.ativo = true; devaneio.restantes = devaneio.restantes || MAX_DEV;
+  devaneio.timer = setInterval(async () => {
+    if (ocupado) return;
+    await passo(null);
+    if (--devaneio.restantes <= 0) pararDevaneio(); else botaoDevaneio();
+  }, Number($("intervalo").value) * 1000);
+  botaoDevaneio();
+}
+function perguntar(texto, sim) {
+  const d = $("dialogo"); $("dialogoTxt").textContent = texto;
+  $("dlgSim").onclick = () => { d.close(); sim(); };
+  $("dlgNao").onclick = () => d.close();
+  d.showModal();
+}
+
+$("formFalar").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const t = $("texto").value.trim(); if (!t || ocupado) return;
+  $("texto").value = ""; passo(t);
+});
+$("btnPensar").addEventListener("click", () => passo(null));
+$("btnDevaneio").addEventListener("click", () => {
+  if (devaneio.ativo) return pararDevaneio();
+  if ($("motor").value === "claude" && sample) perguntar(`Com o motor Claude, cada ciclo do devaneio é um pedido ao Claude e conta para os seus limites. O devaneio para sozinho ao fim de ${MAX_DEV} ciclos. Ligar?`, ligarDevaneio);
+  else ligarDevaneio();
+});
+$("intervalo").addEventListener("change", () => { if (devaneio.ativo) ligarDevaneio(); });
+$("btnEsquecer").addEventListener("click", () => perguntar("Apagar toda a memória do agente e recomeçar do zero?", () => {
+  pararDevaneio(); E = novoEstado(); guardar();
+  $("fluxo").replaceChildren(el("p", { class: "vazio", id: "vazio" }, "Memória apagada. Recomeça a conversa."));
+  $("pensamento").textContent = "Não me lembro de nada. Diz-me alguma coisa."; $("diz").style.display = "none";
+  desenharTeatro([]); atualizarLateral();
+}));
+
+// Arranque
+desenharTeatro([]); atualizarLateral();
+if (window.claude?.use) {
+  claude.use("sample").then((s) => {
+    sample = s;
+    if (!s) { $("motor").value = "offline"; $("motor").querySelector('[value="claude"]').disabled = true; aviso("O Claude não está disponível aqui; a usar as regras simples."); }
+  });
+  ligarMemoria();
+} else {
+  $("motor").value = "offline"; $("motor").querySelector('[value="claude"]').disabled = true;
+  $("ondeMem").textContent = "memória só nesta visita";
+}
+const h = window.claude?.hot;
+h?.snapshot?.(() => ({ rascunho: $("texto").value }));
+const repor = (d) => { if (d?.rascunho) $("texto").value = d.rascunho; };
+h?.ready ? h.ready(repor) : repor(h?.data);
+}
+</script>
+</body>
+</html>

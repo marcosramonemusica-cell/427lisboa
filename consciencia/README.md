@@ -74,6 +74,13 @@ O botão «Devaneio» põe o agente a pensar sozinho a cada N segundos. Para soz
 ao fim de 30 ciclos, para não gastar pedidos à API sem querer. O painel só está
 acessível no próprio computador (127.0.0.1).
 
+### Versão no navegador
+
+`web/index.html` é a mesma mente reescrita em JavaScript, numa só página. No
+claude.ai usa o próprio Claude como motor (sem chave da API) e guarda a memória
+na conta de cada pessoa. Aberta como ficheiro local, funciona só com as regras
+simples e esquece tudo ao fechar.
+
 ### Consola
 
 Comandos: `/pensar N` (N ciclos internos), `/estado`, `/esquecer`, `/sair`.
